@@ -347,3 +347,35 @@ h1 {
   .nav-links { corner-shape: squircle; border-radius: 32px; }
   .nav-links a { corner-shape: squircle; }
 }
+
+/* Apple HIG › 无障碍降级（liquid-glass 检查清单 #5） */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-card, .site-nav, .nav-links, .nav-cta, .social-btn {
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .glass-card::after, .site-nav::after { display: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  .glass-card, .site-nav, .nav-links, .nav-cta, .social-btn {
+    background: rgba(22, 24, 30, 0.98) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .glass-card, .site-nav {
+    background: rgba(255, 255, 255, 0.96) !important;
+    box-shadow: inset 0 0 0 2px var(--ink) !important;
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  .glass-card, .site-nav { background: rgba(12, 14, 20, 0.96) !important; }
+}
