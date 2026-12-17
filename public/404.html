@@ -10,6 +10,7 @@
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 
     <link rel="icon" href="/PC-on-iPhone-Website/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/liquid-glass.css" />
 
     <style>
       :root {
@@ -565,7 +566,7 @@
   </head>
   <body>
     <header class="site-nav-wrap">
-      <nav class="site-nav" aria-label="主导航">
+      <nav class="site-nav" data-liquid-glass data-lg-interactive aria-label="主导航">
         <a class="brand" href="/index.html">
           <span class="brand-mark" aria-hidden="true">
             <img src="/avatar.JPG" alt="" width="26" height="26" />
@@ -597,7 +598,7 @@
       <p class="path-chip" id="path-chip"></p>
 
       <div class="search-wrap">
-        <form class="search-box" id="search-form" role="search" autocomplete="off">
+        <form class="search-box" data-liquid-glass data-lg-lit="along" id="search-form" role="search" autocomplete="off">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" />
@@ -774,5 +775,7 @@
         });
       })();
     </script>
-  </body>
+    <script src="/liquid-glass.js"></script>
+  <script>if (window.liquidGlass) window.liquidGlass.init({ selectors: [".site-nav", ".search-box"] });</script>
+</body>
 </html>
