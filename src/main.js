@@ -2,30 +2,13 @@ import './style.css';
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-/* Apple Liquid Glass — framework-free rim-light material applied to the
-   site's existing frosted-glass surfaces. */
+/* Apple Liquid Glass — module + stylesheet are loaded with static tags in the
+   HTML (reliable on GitHub Pages); here we only apply the material on load. */
 function initLiquidGlass() {
-  if (window.__lgLoading) return;
-  window.__lgLoading = true;
-  var css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = '/liquid-glass.css';
-  document.head.appendChild(css);
-
-  var script = document.createElement('script');
-  script.src = '/liquid-glass.js';
-  script.onload = function () {
-    if (window.liquidGlass) {
-      window.liquidGlass.init({
-        selectors: ['.glass-card', '.site-nav']
-      });
-    }
-  };
-  document.body.appendChild(script);
+  if (!window.liquidGlass || window.__lgApplied) return;
+  window.__lgApplied = true;
+  window.liquidGlass.init({ selectors: ['.glass-card', '.site-nav'] });
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initLiquidGlass);
-} else {
-  initLiquidGlass();
-}
+if (document.readyState === 'complete') initLiquidGlass();
+else window.addEventListener('load', initLiquidGlass);
