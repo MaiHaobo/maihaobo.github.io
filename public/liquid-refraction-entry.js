@@ -20,32 +20,47 @@ import { createGlass } from './liquid-glass-engine.js';
   var DONE = 'data-lg-refract';
   var MARK = 'data-liquid-glass';
 
-  // The backdrop texture: the site's pastel glow + a faint grid so the lens
-  // bending is actually perceptible. Kept low-contrast to match the design.
+  // The backdrop texture should read as a natural extension of the page, not a
+  // test pattern. We keep it close to the page's own pale gradient and use only
+  // very faint, single-colour hairlines: straight lines bending at the rim make
+  // refraction legible without turning the glass into a loud checkerboard.
   var TEXTURE = [
-    'radial-gradient(40% 92% at 16% 12%, rgba(255,178,96,.55), transparent 60%)',
-    'radial-gradient(44% 96% at 84% 24%, rgba(92,180,255,.55), transparent 60%)',
-    'radial-gradient(56% 104% at 58% 100%, rgba(116,236,186,.45), transparent 62%)',
-    'repeating-linear-gradient(90deg, rgba(84,106,184,.16) 0 1.4px, transparent 1.4px 32px)',
-    'repeating-linear-gradient(0deg, rgba(186,110,170,.12) 0 1.4px, transparent 1.4px 32px)',
-    'linear-gradient(180deg, #eef2fd, #e6ecfa)'
+    'radial-gradient(72% 120% at 8% -12%, rgba(140,166,255,.15), transparent 66%)',
+    'radial-gradient(72% 120% at 92% 112%, rgba(156,200,255,.12), transparent 66%)',
+    'repeating-linear-gradient(90deg, rgba(96,116,170,.13) 0 1px, transparent 1px 24px)',
+    'repeating-linear-gradient(0deg, rgba(96,116,170,.10) 0 1px, transparent 1px 24px)',
+    'linear-gradient(180deg, #f9fbff, #eef2fc)'
   ].join(', ');
 
   function darkTexture() {
     return [
-      'radial-gradient(40% 92% at 16% 12%, rgba(255,150,70,.30), transparent 60%)',
-      'radial-gradient(44% 96% at 84% 24%, rgba(70,150,255,.32), transparent 60%)',
-      'radial-gradient(56% 104% at 58% 100%, rgba(80,220,170,.24), transparent 62%)',
-      'repeating-linear-gradient(90deg, rgba(150,170,230,.14) 0 1.4px, transparent 1.4px 32px)',
-      'repeating-linear-gradient(0deg, rgba(210,150,200,.10) 0 1.4px, transparent 1.4px 32px)',
-      'linear-gradient(180deg, #1a1d28, #141722)'
+      'radial-gradient(72% 120% at 8% -12%, rgba(120,150,255,.14), transparent 66%)',
+      'radial-gradient(72% 120% at 92% 112%, rgba(140,190,255,.10), transparent 66%)',
+      'repeating-linear-gradient(90deg, rgba(150,170,220,.14) 0 1px, transparent 1px 24px)',
+      'repeating-linear-gradient(0deg, rgba(150,170,220,.11) 0 1px, transparent 1px 24px)',
+      'linear-gradient(180deg, #1d2130, #141722)'
     ].join(', ');
   }
 
   function isDark(el) {
+    // Per-element override for glass sitting on a dark surface inside a light page.
+    if (el && el.hasAttribute('data-lg-dark')) return true;
     if (document.documentElement.getAttribute('data-theme') === 'dark') return true;
     if (document.documentElement.getAttribute('data-theme') === 'light') return false;
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  // Large glass panes are content containers (e.g. the profile card). iOS
+  // keeps liquid glass on controls, not over body text: use a much fainter
+  // texture there so text stays legible, while small controls get full lensing.
+  function softTexture(dark) {
+    return dark
+      ? 'radial-gradient(72% 120% at 8% -12%, rgba(120,150,255,.09), transparent 70%),' +
+        'radial-gradient(72% 120% at 92% 112%, rgba(140,190,255,.07), transparent 70%),' +
+        'linear-gradient(180deg, #1d2130, #141722)'
+      : 'radial-gradient(72% 120% at 8% -12%, rgba(140,166,255,.12), transparent 70%),' +
+        'radial-gradient(72% 120% at 92% 112%, rgba(156,200,255,.10), transparent 70%),' +
+        'linear-gradient(180deg, #f9fbff, #eef2fc)';
   }
 
   function enhance(el) {
@@ -56,11 +71,18 @@ import { createGlass } from './liquid-glass-engine.js';
     if (cs.position === 'static') el.style.position = 'relative';
     if (cs.overflow === 'visible') el.style.overflow = 'hidden';
 
+    var rect = el.getBoundingClientRect();
+    var isLarge = rect.width * rect.height > 90000; // ~300x300
+    var dark = isDark(el);
+    var tex = el.hasAttribute('data-lg-clear')
+      ? softTexture(dark)
+      : (isLarge ? softTexture(dark) : (dark ? darkTexture() : TEXTURE));
+
     var bd = document.createElement('div');
     bd.className = 'lg-refract-backdrop';
     bd.setAttribute('aria-hidden', 'true');
     bd.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;' +
-      'background:' + (isDark(el) ? darkTexture() : TEXTURE) + ';background-size:100% 100%;';
+      'background:' + tex + ';background-size:100% 100%;';
     el.insertBefore(bd, el.firstChild);
 
     var tint = document.createElement('div');
@@ -82,12 +104,12 @@ import { createGlass } from './liquid-glass-engine.js';
       var glass = createGlass(bd, {
         fit: true,
         radius: radius,
-        refraction: el.hasAttribute('data-lg-refract-strong') ? 30 : 22,
+        refraction: el.hasAttribute('data-lg-refract-strong') ? 18 : 12,
         bezel: el.hasAttribute('data-lg-rod') ? 1 : 0.62,
         curvature: el.hasAttribute('data-lg-rod') ? 2.5 : 4,
-        chroma: 0.15,
+        chroma: 0.05,
         blur: 0.5,
-        specular: 0.5,
+        specular: 0.45,
         fallback: 'blur(14px) saturate(1.7)'
       });
       el.__lgGlass = glass;
