@@ -128,8 +128,8 @@
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 34%);
         opacity: 0.35;
       }
-      /* 液态玻璃层自带亮边，停用旧 sheen（JS 未加载时降级保留） */
-      .glass-card[data-liquid-glass]::after { display: none; }
+      /* 旧 sheen 仅作 no-JS 降级；液态玻璃接管后由更高优先级的
+         [data-liquid-glass][data-liquid-glass]::after 覆盖 */
 
       .card-content {
         position: relative;
@@ -570,7 +570,7 @@
         .glass-card, .site-nav { background: rgba(12, 14, 20, 0.96) !important; }
       }
     </style>
-    <link rel="stylesheet" href="/liquid-glass.css?v=3" />
+    <link rel="stylesheet" href="/liquid-glass.css?v=4" />
   </head>
   <body>
     <div class="site-nav-wrap">
@@ -721,6 +721,6 @@
     <script>
       document.getElementById('year').textContent = new Date().getFullYear();
     </script>
-    <script src="/liquid-glass.js?v=3"></script>
+    <script src="/liquid-glass.js?v=4"></script>
   </body>
 </html>
